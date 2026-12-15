@@ -44,6 +44,7 @@ Used by generate (custom mode), extend, cover, upload-extend, add-vocals, add-in
 | `variety`                      | int 0..4, default 1                | 0 exact, 1 normal, 2 high, 3 extra, 4 max |
 | `persona_id` + `persona_model` | `style_persona` \| `voice_persona` | From generate-persona or create-voice     |
 | `duration`                     | 10..360 s                          | V6 family only                            |
+| `max_mode`                     | bool, default false                | Steadier vocals/style, 2x credits         |
 
 `lyrics` beats `prompt` wherever both exist. When `instrumental: true`, do not send `lyrics`, `prompt`, `vocal_gender`.
 
@@ -75,15 +76,15 @@ Used by generate (custom mode), extend, cover, upload-extend, add-vocals, add-in
 
 ### Post-processing on a generated track (`task_id` + `audio_id`)
 
-| Model                      | Cost         | Extra fields                                                                 | Output                      |
-| -------------------------- | ------------ | ---------------------------------------------------------------------------- | --------------------------- |
-| `convert-to-wav-format`    | 0.4          |                                                                              | WAV url                     |
-| `separate-vocals`          | 10 / 20 / 50 | oneOf `{task_id,audio_id}` or `{audio_url}` (<=20MB)                         | stems                       |
-| `generate-midi-from-audio` | free         | `task_id` of a **separation** task, optional stem `audio_id`                 | MIDI                        |
-| `timeStamped-lyrics`       | 0.5          |                                                                              | word timings (karaoke view) |
-| `create-music-video`       | 2            | `author` (<=50), `domain_name` (<=50)                                        | MP4                         |
-| `cover-generate`           | free         | `task_id` only                                                               | cover images                |
-| `generate-persona`         | free         | `name`_, `description`_, `vocal_start`/`vocal_end` (10..30s window), `style` | persona_id                  |
+| Model                      | Cost         | Extra fields                                                                 | Output                                                                                   |
+| -------------------------- | ------------ | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `convert-to-wav-format`    | 0.4          |                                                                              | WAV url                                                                                  |
+| `separate-vocals`          | 10 / 20 / 50 | oneOf `{task_id,audio_id}` or `{audio_url}` (<=20MB)                         | stems                                                                                    |
+| `generate-midi-from-audio` | free         | `task_id` of a **separation** task, optional stem `audio_id`                 | MIDI (notes via `GET /api/v1/midi/record-info?taskId=`; `recordInfo` only has a summary) |
+| `timeStamped-lyrics`       | 0.5          |                                                                              | word timings (karaoke view)                                                              |
+| `create-music-video`       | 2            | `author` (<=50), `domain_name` (<=50)                                        | MP4                                                                                      |
+| `cover-generate`           | free         | `task_id` only                                                               | cover images                                                                             |
+| `generate-persona`         | free         | `name`_, `description`_, `vocal_start`/`vocal_end` (10..30s window), `style` | persona_id                                                                               |
 
 ### Helpers
 
