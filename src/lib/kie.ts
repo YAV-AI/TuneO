@@ -61,6 +61,17 @@ export function recordInfo(taskId: string) {
   return call<RecordInfo>(`/api/v1/jobs/recordInfo?taskId=${encodeURIComponent(taskId)}`);
 }
 
+export type MidiNote = { pitch: number; start: number; end: number; velocity: number };
+export type MidiInstrument = { name: string; notes: MidiNote[] };
+
+// recordInfo only carries a summary for MIDI tasks; the notes live here.
+export async function midiNotes(taskId: string) {
+  const data = await call<{ midiData?: { instruments?: MidiInstrument[] } }>(
+    `/api/v1/midi/record-info?taskId=${encodeURIComponent(taskId)}`,
+  );
+  return data.midiData?.instruments ?? [];
+}
+
 const UPLOAD_BASE = "https://kieai.redpandaai.co";
 
 // Temporary KIE-hosted file (deleted after 24h) for endpoints that need a public URL.

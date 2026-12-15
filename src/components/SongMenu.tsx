@@ -33,6 +33,7 @@ export type SongAction =
   | "queue"
   | "voice"
   | "addInstrumental"
+  | "addVocals"
   | "trash";
 
 type Item = { action: SongAction; label: string; icon: React.ReactNode };
@@ -58,6 +59,7 @@ const MENU: Entry[] = [
       { action: "replace", label: "Replace Section", icon: <Scissors size={15} /> },
       { action: "stems", label: "Get Stems", icon: <SplitSquareHorizontal size={15} /> },
       { action: "addInstrumental", label: "Add Instrumental", icon: <Music4 size={15} /> },
+      { action: "addVocals", label: "Add Vocals", icon: <Mic size={15} /> },
     ],
   },
   "divider",

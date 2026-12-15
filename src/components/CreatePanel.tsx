@@ -92,6 +92,7 @@ export default function CreatePanel() {
   const [weirdness, setWeirdness] = useState(0.5);
   const [styleInfluence, setStyleInfluence] = useState(0.5);
   const [variety, setVariety] = useState(1);
+  const [maxMode, setMaxMode] = useState(false);
   const [touched, setTouched] = useState(false);
   // How strongly a selected voice shapes the vocals (sent as audio_weight).
   const [voiceInfluence, setVoiceInfluence] = useState(0.85);
@@ -160,6 +161,8 @@ export default function CreatePanel() {
         // Only send knobs the user changed, so KIE keeps its own defaults otherwise.
         ...(touched ? { weirdness, styleInfluence, variety } : {}),
         ...(durationMode === "custom" ? { duration } : {}),
+        // Custom mode only, so Simple never sends it.
+        ...(maxMode && mode === "advanced" ? { maxMode } : {}),
         audioSongId: audio?.id,
         audioMode,
         ...(voice && mode === "advanced" ? { voiceId: voice.id, audioWeight: voiceInfluence } : {}),
@@ -253,6 +256,7 @@ export default function CreatePanel() {
     setWeirdness(0.5);
     setStyleInfluence(0.5);
     setVariety(1);
+    setMaxMode(false);
     setTouched(false);
     setAudioTouched(false);
     setAttachments([]);
@@ -526,6 +530,7 @@ export default function CreatePanel() {
                       setWeirdness(0.5);
                       setStyleInfluence(0.5);
                       setVariety(1);
+                      setMaxMode(false);
                       setNegativeTags("");
                       setTouched(false);
                     }}
@@ -594,6 +599,16 @@ export default function CreatePanel() {
                     }}
                   />
                   <span className="w-12 text-right text-xs">{VARIETY[variety]}</span>
+                </Row>
+                <Row label="Max Mode">
+                  <Segmented
+                    value={maxMode ? "on" : "off"}
+                    options={[
+                      ["off", "Off"],
+                      ["on", "On · 2x credits"],
+                    ]}
+                    onChange={(v) => setMaxMode(v === "on")}
+                  />
                 </Row>
                 <Row label="Exclude">
                   <input

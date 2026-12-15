@@ -1,4 +1,5 @@
 import { MODEL_IDS as MODELS } from "@/components/types";
+import { db } from "@/lib/db";
 import { KieError } from "@/lib/kie";
 import { getTimestamps, publicAudioUrl, submitJob, type JobKind } from "@/lib/jobs";
 import { getSettings } from "@/lib/settings";
@@ -17,6 +18,7 @@ type Body = {
   sectionLyrics?: string;
   negativeTags?: string;
   author?: string;
+  maxMode?: boolean;
 };
 
 const clean = (s?: string) => (s ?? "").trim();
@@ -88,6 +90,30 @@ export async function POST(req: Request, ctx: RouteContext<"/api/songs/[id]/acti
       };
       break;
     }
+    case "addVocals": {
+      if (!style) return Response.json({ error: "Describe the vocals to add" }, { status: 400 });
+      input = {
+        upload_url: await publicAudioUrl(song),
+        model,
+        title: (title || song.title).slice(0, 80),
+        style: style.slice(0, 1000),
+        // Required by the API; a sensible default keeps the form simple.
+        negative_tags: (clean(b.negativeTags) || "low quality, distorted").slice(0, 200),
+      };
+      if (lyrics) input.lyrics = lyrics.slice(0, 5000);
+      break;
+    }
+    case "midi": {
+      // KIE builds MIDI from separated stems, so this needs a finished stems task.
+      const stems = db
+        .prepare(
+          "SELECT id FROM tasks WHERE song_id = ? AND kind = 'stems' AND state = 'success' ORDER BY created_at DESC",
+        )
+        .get(song.id) as { id: string } | undefined;
+      if (!stems) return Response.json({ error: "Get stems for this song first" }, { status: 400 });
+      input = { task_id: stems.id };
+      break;
+    }
     case "addInstrumental": {
       if (!style) return Response.json({ error: "Describe the music to build around the vocal" }, { status: 400 });
       input = {
@@ -123,6 +149,11 @@ export async function POST(req: Request, ctx: RouteContext<"/api/songs/[id]/acti
       break;
     default:
       return Response.json({ error: "Unknown action" }, { status: 400 });
+  }
+
+  // Max Mode doubles the credits; only the jobs that make new songs accept it.
+  if (b.maxMode && ["extend", "cover", "replace", "addInstrumental", "addVocals"].includes(b.action)) {
+    input.max_mode = true;
   }
 
   try {

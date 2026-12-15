@@ -8,13 +8,15 @@ export type JobKind =
   | "extend"
   | "uploadExtend"
   | "addInstrumental"
+  | "addVocals"
   | "cover"
   | "replace"
   | "wav"
   | "stems"
   | "video"
   | "art"
-  | "timestamps";
+  | "timestamps"
+  | "midi";
 
 type JobSpec = {
   model: string;
@@ -28,7 +30,9 @@ export const JOBS: Record<JobKind, JobSpec> = {
   extend: { model: "ai-music-api/extend", producesSongs: true, origin: "Extend" },
   uploadExtend: { model: "ai-music-api/upload-and-extend-audio", producesSongs: true, origin: "Extend" },
   // Keeps the source vocal exactly as recorded and builds the music around it.
-  addInstrumental: { model: "ai-music-api/add-instrumental", producesSongs: true, origin: "Vocal" },
+  addInstrumental: { model: "ai-music-api/add-instrumental", producesSongs: true, origin: "With Music" },
+  // The mirror: keeps the source music and sings over it.
+  addVocals: { model: "ai-music-api/add-vocals", producesSongs: true, origin: "With Vocals" },
   cover: { model: "ai-music-api/upload-and-cover-audio", producesSongs: true, origin: "Cover" },
   replace: { model: "ai-music-api/replace-section", producesSongs: true, origin: "Replace" },
   wav: { model: "ai-music-api/convert-to-wav-format", producesSongs: false },
@@ -36,6 +40,8 @@ export const JOBS: Record<JobKind, JobSpec> = {
   video: { model: "ai-music-api/create-music-video", producesSongs: false },
   art: { model: "ai-music-api/cover-generate", producesSongs: false },
   timestamps: { model: "ai-music-api/timeStamped-lyrics", producesSongs: false },
+  // Free. Works from a finished stems task; the notes are fetched separately (see pipeline.ts).
+  midi: { model: "ai-music-api/generate-midi-from-audio", producesSongs: false },
 };
 
 export async function submitJob(kind: JobKind, input: Record<string, unknown>, songId: string | null = null) {
