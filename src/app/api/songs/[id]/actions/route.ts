@@ -1,9 +1,8 @@
+import { MODEL_IDS as MODELS } from "@/components/types";
 import { KieError } from "@/lib/kie";
 import { getTimestamps, publicAudioUrl, submitJob, type JobKind } from "@/lib/jobs";
 import { getSettings } from "@/lib/settings";
 import { getSong } from "@/lib/songs";
-
-const MODELS = new Set(["V6", "V6_MINI", "V6_WILD"]);
 
 type Body = {
   action: JobKind;

@@ -26,7 +26,7 @@ Create full songs with vocals, write and arrange lyrics with AI, remix, extend, 
 
 **TuneO is a free, open-source Suno clone for personal use**: a complete AI music generator web app you host yourself. It recreates the familiar create, remix and library workflow of hosted AI music tools, but your songs, covers, stems, videos, voices and settings live on **your** storage, not someone else's feed.
 
-Generation runs through the [KIE AI](https://kie.ai) music API, which serves the Suno model family (v6, v6-mini and v6-wild) over a simple pay-as-you-go REST API. You bring a KIE API key, TuneO handles everything else: the studio interface, the job pipeline, archiving, metadata, credit tracking and playback.
+Generation runs through the [KIE AI](https://kie.ai) music API, which serves the Suno model family (v6, v6.1, v6-mini, v6-wild and v6.1-wild) over a simple pay-as-you-go REST API. You bring a KIE API key, TuneO handles everything else: the studio interface, the job pipeline, archiving, metadata, credit tracking and playback.
 
 If you searched for an **open-source Suno alternative**, a **Suno API web UI**, a **self-hosted AI song generator** or a **Suno clone on GitHub**, this is it.
 
@@ -74,7 +74,7 @@ If you searched for an **open-source Suno alternative**, a **Suno API web UI**, 
 - **Advanced mode**: your own lyrics, styles, title and fine controls for **weirdness**, **style influence**, **variety**, **duration**, **vocal gender** and excluded styles.
 - **Style boost**: enrich a short style into a detailed production brief.
 - **Pro lyric writer**: drafts or rewrites lyrics as a full arrangement map with section tags, modifiers, delivery cues, ad-libs and dynamics (see [below](#ai-lyric-and-prompt-writing)).
-- **Model picker**: v6 (default, most natural vocals), v6-wild (experimental) and v6-mini (fast).
+- **Model picker**: v6 (default, most natural vocals), v6.1 (clearer sound, follows detailed prompts), v6-wild and v6.1-wild (experimental) and v6-mini (fast).
 - **Attachments**: record or upload audio, add up to five reference images.
 
 ### Remix and edit
@@ -277,7 +277,7 @@ Both default to `gpt-5.5` with low reasoning effort (about 5 to 11 seconds). Cha
 | Database            | SQLite via Node 24's built-in `node:sqlite` (no native builds) |
 | Object storage      | RustFS (S3 compatible) through the AWS SDK v3                  |
 | Background jobs     | Plain Node worker; the `tasks` table is the queue (no Redis)   |
-| Music generation    | KIE AI music API (Suno v6, v6-mini, v6-wild)                   |
+| Music generation    | KIE AI music API (Suno v6, v6.1, v6-mini, v6-wild, v6.1-wild)  |
 | Lyric and prompt AI | OpenAI Chat Completions (optional)                             |
 | Packaging           | Docker multi-stage build, Docker Compose                       |
 

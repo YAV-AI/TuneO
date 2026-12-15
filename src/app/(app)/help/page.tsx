@@ -18,8 +18,10 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
     q: "Which model should I pick?",
     a: (
       <>
-        <strong>v6</strong> has the most natural vocals and detail. <strong>v6-mini</strong> is faster and great for
-        sketching ideas. <strong>v6-wild</strong> takes bigger creative risks.
+        <strong>v6</strong> has the most natural vocals and detail. <strong>v6.1</strong> builds on it with clearer
+        sound, crisper vocals and closer adherence to long, detailed prompts. <strong>v6-mini</strong> is faster and
+        great for sketching ideas. <strong>v6-wild</strong> takes bigger creative risks, and <strong>v6.1-wild</strong>{" "}
+        adds a wider palette and more varied melodies.
       </>
     ),
   },

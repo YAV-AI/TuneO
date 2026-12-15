@@ -1,9 +1,8 @@
+import { MODEL_IDS as MODELS } from "@/components/types";
 import { KieError } from "@/lib/kie";
 import { publicAudioUrl, submitJob, type JobKind } from "@/lib/jobs";
 import { getSong } from "@/lib/songs";
 import { markVoiceBroken, personaFor } from "@/lib/voices";
-
-const MODELS = new Set(["V6", "V6_MINI", "V6_WILD"]);
 
 export type GenerateBody = {
   mode: "simple" | "advanced";

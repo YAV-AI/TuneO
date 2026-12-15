@@ -1,6 +1,6 @@
 # KIE music API reference (for TuneO)
 
-Pulled live from `api.kie.ai` on 2026-10-16. Raw OpenAPI per model: `GET https://api.kie.ai/api/v1/models/ai-music-api/<model>/schema` (needs `KIE_API_KEY`).
+Pulled live from `api.kie.ai` on 2026-12-15. Raw OpenAPI per model: `GET https://api.kie.ai/api/v1/models/ai-music-api/<model>/schema` (needs `KIE_API_KEY`).
 
 ## Transport (same for all 23 endpoints)
 
@@ -25,7 +25,9 @@ Callbacks fire in 3 stages: `text`, `first` (first track streamable), `complete`
 
 ## Model versions (`model` field inside `input`)
 
-Live: `V6` (default, best vocals), `V6_MINI` (fast, cheap), `V6_WILD` (experimental). Everything V4 to V5_5 is marked discontinued. UI dropdown should offer only the three V6 variants.
+Live: `V6` (default, best vocals), `V6_1` (clearer sound, crisper vocals, closer to long prompts), `V6_MINI` (fast, cheap), `V6_WILD` (experimental), `V6_1_WILD` (wider palette, more varied melodies). Same limits and price as V6. Everything V4 to V5_5 is marked discontinued. UI dropdown offers the five V6 variants.
+
+`generate` also takes `midi_urls` (simple mode only, 1 file, <=256 KB) on `V6_1`, `V6_1_WILD` and `V6_WILD`; other models fall back to `V6_WILD`. TuneO does not use it yet.
 
 ## Shared "custom" knobs
 

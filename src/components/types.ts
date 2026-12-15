@@ -72,10 +72,15 @@ export type Pending = {
 export type LibraryItem = Song | Pending;
 
 export const MODEL_OPTIONS = [
+  { value: "V6_1", label: "v6.1", description: "Clearer sound, crisper vocals, follows detailed prompts." },
+  { value: "V6_1_WILD", label: "v6.1-wild", description: "Wilder palette with more varied melodies." },
   { value: "V6", label: "v6", description: "Powerful and refined, with the most natural vocals." },
   { value: "V6_WILD", label: "v6-wild", description: "Best for experimental ideas." },
   { value: "V6_MINI", label: "v6-mini", description: "Lightweight and fast, great for sketching." },
 ];
+
+// Model versions the API routes accept.
+export const MODEL_IDS = new Set(MODEL_OPTIONS.map((o) => o.value));
 
 export const modelLabel = (m: string | null) =>
   MODEL_OPTIONS.find((o) => o.value === m)?.label ?? (m ?? "").toLowerCase();
