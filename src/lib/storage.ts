@@ -15,7 +15,7 @@ const globalForS3 = globalThis as unknown as { tuneoS3?: S3Client };
 export const s3 =
   globalForS3.tuneoS3 ??
   new S3Client({
-    endpoint: process.env.S3_ENDPOINT || "http://localhost:9000",
+    endpoint: process.env.S3_ENDPOINT || "http://localhost:7342",
     region: process.env.S3_REGION || "us-east-1",
     forcePathStyle: true,
     credentials: {

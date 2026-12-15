@@ -306,9 +306,9 @@ Start everything:
 docker compose up -d --build
 ```
 
-Open **http://localhost:3000**, set your artist name from the sidebar, and create your first song.
+Open **http://localhost:7341**, set your artist name from the sidebar, and create your first song.
 
-The RustFS console runs on http://localhost:9001 (default login `rustfsadmin` / `rustfsadmin`; change it before exposing the port, see [Configuration](#configuration)).
+The RustFS console runs on http://localhost:7343 (default login `rustfsadmin` / `rustfsadmin`; change it before exposing the port, see [Configuration](#configuration)).
 
 > **KIE key permissions:** if your key restricts models, allow all `ai-music-api/*` models. Custom voices in particular need `ai-music-api/validation-phrase`.
 
@@ -324,11 +324,11 @@ All settings are environment variables, read from `.env` by Docker Compose.
 | `OPENAI_KEY`                         | no       |                | Enables the lyric writer and the magic wand.                           |
 | `OPENAI_MODEL`                       | no       | `gpt-5.5`      | Model for lyric and prompt writing.                                    |
 | `OPENAI_REASONING`                   | no       | `low`          | `none`, `low`, `medium` or `high`. Higher is slower but more polished. |
-| `WEB_PORT`                           | no       | `3000`         | Host port for the app.                                                 |
+| `WEB_PORT`                           | no       | `7341`         | Host port for the app.                                                 |
 | `S3_BUCKET`                          | no       | `tuneo`        | Storage bucket name.                                                   |
 | `S3_ACCESS_KEY`                      | no       | `rustfsadmin`  | Storage access key. Change it for anything beyond local use.           |
 | `S3_SECRET_KEY`                      | no       | `rustfsadmin`  | Storage secret key. Change it for anything beyond local use.           |
-| `RUSTFS_PORT`, `RUSTFS_CONSOLE_PORT` | no       | `9000`, `9001` | Host ports for RustFS.                                                 |
+| `RUSTFS_PORT`, `RUSTFS_CONSOLE_PORT` | no       | `7342`, `7343` | Host ports for RustFS.                                                 |
 
 The GitHub link in the sidebar and menus is set in `src/lib/site.ts`.
 
@@ -338,7 +338,7 @@ The GitHub link in the sidebar and menus is set in `src/lib/site.ts`.
 
 TuneO is built as a **single-user app for your own machine**. It has no login.
 
-- **Localhost only by default.** Docker Compose binds the app (`3000`) and RustFS (`9000`, `9001`) to `127.0.0.1`, so other devices on your network cannot reach them. Anyone who can open TuneO can spend your KIE credits and delete your songs, so do not expose it to a network or the internet without putting authentication (for example a reverse proxy with login) in front of it.
+- **Localhost only by default.** Docker Compose binds the app (`7341`) and RustFS (`7342`, `7343`) to `127.0.0.1`, so other devices on your network cannot reach them. Anyone who can open TuneO can spend your KIE credits and delete your songs, so do not expose it to a network or the internet without putting authentication (for example a reverse proxy with login) in front of it.
 - **Change the storage credentials.** Set your own `S3_ACCESS_KEY` and `S3_SECRET_KEY` in `.env` before the first start; the defaults are public.
 - **Keep `.env` private.** It holds your KIE and OpenAI keys and is excluded from Git and Docker builds.
 
