@@ -27,15 +27,15 @@ export default function AboutPage() {
         items={[
           {
             title: "Create",
-            body: "Describe a song in Simple mode, or write lyrics and styles in Advanced with fine controls for weirdness, style influence, variety and length.",
+            body: "Describe a song in Simple mode, or write lyrics and styles in Advanced with fine controls for weirdness, style influence, variety, length and Max Mode.",
           },
           {
             title: "Remix",
-            body: "Cover a song in a new style, extend it from any point, or rewrite a single section without touching the rest.",
+            body: "Cover a song in a new style, extend it from any point, rewrite a single section, or add vocals or music to a track.",
           },
           {
             title: "Take it apart",
-            body: "Split vocals and instrumentals, export WAV, render a music video, or generate fresh cover art.",
+            body: "Split vocals and instrumentals, pull out MIDI, export WAV, render a music video, or generate fresh cover art.",
           },
           {
             title: "Sing along",
@@ -50,7 +50,7 @@ export default function AboutPage() {
         <li>A background worker that follows every generation to the end, so closing the tab never loses a song.</li>
         <li>SQLite for your library and settings.</li>
         <li>OpenAI (optional) for drafting and rewriting lyrics in Advanced mode.</li>
-        <li>RustFS, an S3 compatible store, for audio, artwork, stems and video.</li>
+        <li>RustFS, an S3 compatible store, for audio, artwork, stems, MIDI and video.</li>
         <li>Docker Compose to run the whole thing with one command.</li>
       </ul>
 

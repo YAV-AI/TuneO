@@ -71,7 +71,7 @@ If you searched for an **open-source Suno alternative**, a **Suno API web UI**, 
 
 - **Simple mode**: describe a song in a sentence and get two full takes with AI-written lyrics.
 - **Magic wand**: rewrites a short idea into a compact, genre-first prompt (genre, mood, BPM, instruments, vocal, topic) within the ideal length for the model.
-- **Advanced mode**: your own lyrics, styles, title and fine controls for **weirdness**, **style influence**, **variety**, **duration**, **vocal gender** and excluded styles.
+- **Advanced mode**: your own lyrics, styles, title and fine controls for **weirdness**, **style influence**, **variety**, **duration**, **vocal gender**, excluded styles and **Max Mode** (steadier vocals and style across the song, at double the credits).
 - **Style boost**: enrich a short style into a detailed production brief.
 - **Pro lyric writer**: drafts or rewrites lyrics as a full arrangement map with section tags, modifiers, delivery cues, ad-libs and dynamics (see [below](#ai-lyric-and-prompt-writing)).
 - **Model picker**: v6 (default, most natural vocals), v6.1 (clearer sound, follows detailed prompts), v6-wild and v6.1-wild (experimental) and v6-mini (fast).
@@ -80,7 +80,9 @@ If you searched for an **open-source Suno alternative**, a **Suno API web UI**, 
 ### Remix and edit
 
 - **Cover** a song in a new style, **Extend** it from any point, **Replace Section** to rewrite part of a song.
-- **Add Instrumental**: keep your recorded vocal exactly as sung and build the music around it.
+- **Add Instrumental**: keep your recorded vocal exactly as sung and build the music around it (tagged **With Music**).
+- **Add Vocals**: the reverse; keep a track's music and have new vocals sung over it (tagged **With Vocals**).
+- **Max Mode** on Cover, Extend, Replace Section, Add Instrumental and Add Vocals.
 - **Reuse Prompt** to start a new song from an existing one.
 - Works on generated songs and on audio you upload.
 
@@ -101,7 +103,7 @@ If you searched for an **open-source Suno alternative**, a **Suno API web UI**, 
 ### Files and downloads
 
 - **MP3** downloads tagged with title, artist, album, year, genre, lyrics and embedded cover art (ID3v2.3).
-- **WAV** export, **stems** (vocals and instrumental), **music video** (MP4) and generated **cover art**.
+- **WAV** export, **stems** (vocals and instrumental), **MIDI** built from the stems, **music video** (MP4) and generated **cover art**.
 
 ### Ownership and transparency
 
@@ -207,7 +209,10 @@ GET https://api.kie.ai/api/v1/jobs/recordInfo?taskId=...
 | Extend                       | `ai-music-api/extend`, `upload-and-extend-audio`                        | Generated songs by `audio_id`, uploads by URL.                                                           |
 | Replace Section              | `ai-music-api/replace-section`                                          | 10 s minimum, at most half the song.                                                                     |
 | Add Instrumental             | `ai-music-api/add-instrumental`                                         | Keeps the vocal as recorded.                                                                             |
+| Add Vocals                   | `ai-music-api/add-vocals`                                               | Keeps the music; sings over it with your style and optional lyrics.                                      |
+| Max Mode                     | `max_mode: true` on generate, cover, extend, replace and the add jobs   | Custom mode only; KIE charges double.                                                                    |
 | Stems                        | `ai-music-api/separate-vocals`                                          | Vocals and instrumental.                                                                                 |
+| MIDI                         | `ai-music-api/generate-midi-from-audio`                                 | Free. Needs a stems task; notes come from `/api/v1/midi/record-info` and are written to a `.mid` file.   |
 | WAV                          | `ai-music-api/convert-to-wav-format`                                    |                                                                                                          |
 | Music video                  | `ai-music-api/create-music-video`                                       | Signed with your artist name.                                                                            |
 | Cover art                    | `ai-music-api/cover-generate`                                           | First image becomes the song cover.                                                                      |
@@ -219,7 +224,7 @@ GET https://api.kie.ai/api/v1/jobs/recordInfo?taskId=...
 
 ### Things the integration handles for you
 
-- **Different result shapes.** Song jobs return `response.data[]`, file jobs return `resultUrls`, analysis jobs return `resultObject`, and some endpoints answer synchronously. The pipeline normalises all of them.
+- **Different result shapes.** Song jobs return `response.data[]`, file jobs return `resultUrls`, analysis jobs return `resultObject`, MIDI notes come from a separate endpoint, and some endpoints answer synchronously. The pipeline normalises all of them.
 - **Two takes per request.** Each take is stored as its own song, grouped by task, with lineage back to the source for remixes.
 - **Rate limits.** KIE allows 20 new tasks per 10 seconds and 10 status checks per second per task. The worker checks each task once every 2 seconds, at most 20 per cycle, well inside those limits.
 - **Retries and backoff.** Network errors back off up to 30 seconds; tasks time out after 20 minutes.
