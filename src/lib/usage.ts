@@ -6,12 +6,14 @@ export const ACTION_LABELS: Record<string, string> = {
   extend: "Extend",
   uploadExtend: "Extend upload",
   addInstrumental: "Add music to vocal",
+  addVocals: "Add vocals to music",
   replace: "Replace section",
   stems: "Stems",
   video: "Music video",
   wav: "WAV",
   art: "Cover art",
   timestamps: "Synced lyrics",
+  midi: "MIDI",
   boost: "Style boost",
 };
 

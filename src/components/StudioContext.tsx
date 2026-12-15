@@ -4,7 +4,10 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import type { SongAction } from "./SongMenu";
 import { postJson, type CreatePreset, type LibraryItem, type Song } from "./types";
 
-type Dialog = { type: "extend" | "cover" | "replace" | "download" | "persona" | "addInstrumental"; song: Song } | null;
+type Dialog = {
+  type: "extend" | "cover" | "replace" | "download" | "persona" | "addInstrumental" | "addVocals";
+  song: Song;
+} | null;
 
 type Studio = {
   items: LibraryItem[];
@@ -179,6 +182,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
           case "replace":
           case "download":
           case "addInstrumental":
+          case "addVocals":
             return setDialog({ type: action, song });
           case "voice":
             return setDialog({ type: "persona", song });

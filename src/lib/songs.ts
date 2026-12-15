@@ -53,7 +53,7 @@ export function listLibrary(): LibraryItem[] {
   // Tasks without any tracks yet render as placeholder rows (2 per task).
   const placeholders = db
     .prepare(
-      `SELECT * FROM tasks t WHERE t.kind IN ('generate','extend','uploadExtend','addInstrumental','cover','replace')
+      `SELECT * FROM tasks t WHERE t.kind IN ('generate','extend','uploadExtend','addInstrumental','addVocals','cover','replace')
        AND NOT EXISTS (SELECT 1 FROM songs s WHERE s.task_id = t.id)
        AND t.dismissed_at IS NULL
        ORDER BY created_at DESC`,

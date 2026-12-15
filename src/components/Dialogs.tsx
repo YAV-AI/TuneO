@@ -80,6 +80,16 @@ function Submit({
   );
 }
 
+// More compute for steadier vocals and style across the whole song, at double the credits.
+function MaxMode({ value, onChange }: { value: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <label className="flex items-center gap-2 text-xs text-muted">
+      <input type="checkbox" checked={value} onChange={(e) => onChange(e.target.checked)} />
+      Max Mode: steadier vocals and style, double the credits
+    </label>
+  );
+}
+
 export function ExtendDialog({ song, onClose, onStarted }: DialogProps) {
   const { busy, error, submit } = useSubmit(song, onStarted, onClose);
   const total = song.duration ?? 0;
@@ -88,6 +98,7 @@ export function ExtendDialog({ song, onClose, onStarted }: DialogProps) {
   const [lyrics, setLyrics] = useState("");
   const [instrumental, setInstrumental] = useState(false);
   const [model, setModel] = useState(song.model ?? "V6");
+  const [maxMode, setMaxMode] = useState(false);
 
   return (
     <Modal title={`Extend '${song.title}'`} subtitle="Continue the song from a point you choose" onClose={onClose} wide>
@@ -122,6 +133,7 @@ export function ExtendDialog({ song, onClose, onStarted }: DialogProps) {
           <textarea rows={2} value={style} onChange={(e) => setStyle(e.target.value)} className={input} />
         </Field>
         <ModelPicker value={model} onChange={setModel} />
+        <MaxMode value={maxMode} onChange={setMaxMode} />
         <Submit
           busy={busy}
           error={error}
@@ -133,6 +145,7 @@ export function ExtendDialog({ song, onClose, onStarted }: DialogProps) {
               style,
               lyrics,
               instrumental,
+              maxMode,
               ...(total > 0 && at < total - 1 ? { continueAt: at } : {}),
             })
           }
@@ -148,6 +161,7 @@ export function CoverDialog({ song, onClose, onStarted }: DialogProps) {
   const [lyrics, setLyrics] = useState(song.lyrics ?? "");
   const [instrumental, setInstrumental] = useState(false);
   const [model, setModel] = useState(song.model ?? "V6");
+  const [maxMode, setMaxMode] = useState(false);
 
   return (
     <Modal
@@ -180,11 +194,12 @@ export function CoverDialog({ song, onClose, onStarted }: DialogProps) {
           Instrumental
         </label>
         <ModelPicker value={model} onChange={setModel} />
+        <MaxMode value={maxMode} onChange={setMaxMode} />
         <Submit
           busy={busy}
           error={error}
           label="Create Cover"
-          onClick={() => submit({ action: "cover", model, style, lyrics, instrumental })}
+          onClick={() => submit({ action: "cover", model, style, lyrics, instrumental, maxMode })}
         />
       </div>
     </Modal>
@@ -198,6 +213,7 @@ export function AddInstrumentalDialog({ song, onClose, onStarted }: DialogProps)
   const [negative, setNegative] = useState("");
   const [title, setTitle] = useState(song.title);
   const [model, setModel] = useState(song.model ?? "V6");
+  const [maxMode, setMaxMode] = useState(false);
 
   return (
     <Modal
@@ -228,13 +244,72 @@ export function AddInstrumentalDialog({ song, onClose, onStarted }: DialogProps)
           <input value={title} maxLength={80} onChange={(e) => setTitle(e.target.value)} className={input} />
         </Field>
         <ModelPicker value={model} onChange={setModel} />
+        <MaxMode value={maxMode} onChange={setMaxMode} />
         <Submit
           busy={busy}
           error={error}
           label="Add Music"
-          onClick={() => submit({ action: "addInstrumental", style, negativeTags: negative, title, model })}
+          onClick={() => submit({ action: "addInstrumental", style, negativeTags: negative, title, model, maxMode })}
         />
-        <p className="text-center text-xs text-dim">12 credits. Works best with a clean, dry vocal.</p>
+        <p className="text-center text-xs text-dim">{maxMode ? 24 : 12} credits. Works best with a clean, dry vocal.</p>
+      </div>
+    </Modal>
+  );
+}
+
+// The mirror of Add Instrumental: keeps this song's music and sings over it.
+export function AddVocalsDialog({ song, onClose, onStarted }: DialogProps) {
+  const { busy, error, submit } = useSubmit(song, onStarted, onClose);
+  const [style, setStyle] = useState("");
+  const [lyrics, setLyrics] = useState("");
+  const [negative, setNegative] = useState("");
+  const [title, setTitle] = useState(song.title);
+  const [model, setModel] = useState(song.model ?? "V6");
+  const [maxMode, setMaxMode] = useState(false);
+
+  return (
+    <Modal title="Add Vocals" subtitle="Your music stays as it is; vocals are sung over it" onClose={onClose} wide>
+      <div className="flex flex-col gap-4">
+        <Field label="Vocal style">
+          <textarea
+            rows={3}
+            value={style}
+            onChange={(e) => setStyle(e.target.value)}
+            placeholder="soulful female vocal, airy, soft harmonies"
+            className={input}
+          />
+        </Field>
+        <Field label="Lyrics (optional)">
+          <textarea
+            rows={6}
+            value={lyrics}
+            onChange={(e) => setLyrics(e.target.value)}
+            placeholder={"[Verse]\n..."}
+            className={input}
+          />
+        </Field>
+        <Field label="Avoid (optional)">
+          <input
+            value={negative}
+            onChange={(e) => setNegative(e.target.value)}
+            placeholder="screaming"
+            className={input}
+          />
+        </Field>
+        <Field label="Title">
+          <input value={title} maxLength={80} onChange={(e) => setTitle(e.target.value)} className={input} />
+        </Field>
+        <ModelPicker value={model} onChange={setModel} />
+        <MaxMode value={maxMode} onChange={setMaxMode} />
+        <Submit
+          busy={busy}
+          error={error}
+          label="Add Vocals"
+          onClick={() => submit({ action: "addVocals", style, lyrics, negativeTags: negative, title, model, maxMode })}
+        />
+        <p className="text-center text-xs text-dim">
+          {maxMode ? 24 : 12} credits. Works best with an instrumental track.
+        </p>
       </div>
     </Modal>
   );
@@ -249,6 +324,7 @@ export function ReplaceDialog({ song, onClose, onStarted }: DialogProps) {
   const [full, setFull] = useState(song.lyrics ?? "");
   const maxLen = Math.max(10, Math.floor(total / 2));
   const end = Math.min(total, start + length);
+  const [maxMode, setMaxMode] = useState(false);
 
   return (
     <Modal title="Replace Section" subtitle={`Regenerate part of '${song.title}'`} onClose={onClose} wide>
@@ -279,11 +355,12 @@ export function ReplaceDialog({ song, onClose, onStarted }: DialogProps) {
         <Field label="Full lyrics after the change">
           <textarea rows={6} value={full} onChange={(e) => setFull(e.target.value)} className={input} />
         </Field>
+        <MaxMode value={maxMode} onChange={setMaxMode} />
         <Submit
           busy={busy}
           error={error}
           label="Replace"
-          onClick={() => submit({ action: "replace", start, end, sectionLyrics: section, lyrics: full })}
+          onClick={() => submit({ action: "replace", start, end, sectionLyrics: section, lyrics: full, maxMode })}
         />
       </div>
     </Modal>
@@ -332,6 +409,7 @@ export function DownloadDialog({ song, onClose }: { song: Song; onClose: () => v
   const video =
     latest("video").find((a) => /video|mp4/i.test(a.label) || a.href?.includes(".mp4")) ?? latest("video")[0];
   const stems = latest("stems").sort((a, b) => rank(a.label) - rank(b.label));
+  const midi = latest("midi")[0];
 
   return (
     <Modal title="Download" subtitle={`'${song.title}'`} onClose={onClose}>
@@ -379,6 +457,16 @@ export function DownloadDialog({ song, onClose }: { song: Song; onClose: () => v
             ))}
           </div>
         )}
+        <Option
+          title={song.title}
+          label="MIDI"
+          note="free"
+          asset={midi}
+          running={running.has("midi")}
+          // KIE reads the notes from separated stems, so offer it once stems exist.
+          onCreate={stems.length ? () => start("midi") : undefined}
+          waiting="Needs stems"
+        />
         {error && <p className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-400">{error}</p>}
       </div>
     </Modal>
@@ -401,6 +489,7 @@ function Option({
   hideLink,
   onCreate,
   title,
+  waiting = "Not ready",
 }: {
   title?: string;
   label: string;
@@ -410,6 +499,7 @@ function Option({
   running?: boolean;
   hideLink?: boolean;
   onCreate?: () => void;
+  waiting?: string;
 }) {
   const link = href ?? (asset && !hideLink ? dl(asset, title) : null);
   return (
@@ -430,7 +520,7 @@ function Option({
           Create {note && <span className="text-muted">· {note}</span>}
         </button>
       ) : (
-        <span className="text-xs text-muted">Not ready</span>
+        <span className="text-xs text-muted">{waiting}</span>
       )}
     </div>
   );

@@ -2,7 +2,8 @@
 // media into object storage so it outlives KIE's 14 day retention.
 import { db, type AssetRow, type SongRow, type TaskRow } from "./db";
 import { JOBS, type JobKind } from "./jobs";
-import { recordInfo, type MusicTrack } from "./kie";
+import { midiNotes, recordInfo, type MusicTrack } from "./kie";
+import { toMidiFile } from "./midi";
 import { putObject } from "./storage";
 
 const POLL_MS = 3_000;
@@ -25,19 +26,21 @@ async function pollTask(task: TaskRow, now: number) {
   try {
     const info = await recordInfo(task.id);
     const params = JSON.parse(task.params) as Record<string, unknown>;
+    let midiError: string | null = null;
     const spec = JOBS[task.kind as JobKind] ?? JOBS.generate;
     if (spec.producesSongs) {
       for (const t of info.response?.data ?? []) upsertTrack(task, params, t, spec.origin ?? null);
     } else if (info.state === "success" && task.song_id) {
-      saveAssets(task, info.response ?? {});
+      if (task.kind === "midi") midiError = await saveMidi(task);
+      else saveAssets(task, info.response ?? {});
     }
     // Song jobs are fully captured in the songs table; only keep the raw response for asset jobs.
     if (info.state === "success" && !spec.producesSongs) {
       db.prepare("UPDATE tasks SET result = ? WHERE id = ?").run(JSON.stringify(info.response), task.id);
     }
 
-    let state: string = info.state;
-    let error = info.state === "fail" ? (info.failMsg ?? "Generation failed") : null;
+    let state: string = midiError ? "fail" : info.state;
+    let error = midiError ?? (info.state === "fail" ? (info.failMsg ?? "Generation failed") : null);
     if (state !== "success" && state !== "fail" && now - task.created_at > TASK_TIMEOUT_MS) {
       state = "fail";
       error = "Timed out waiting for KIE";
@@ -127,6 +130,20 @@ function saveAssets(task: TaskRow, response: Record<string, unknown>) {
   for (const { label, url } of collectUrls(response)) {
     insert.run(task.song_id, task.id, task.kind, label, url, null, Date.now());
   }
+}
+
+// MIDI notes come from a separate endpoint as JSON; write a .mid file straight into storage.
+// Returns an error message when nothing usable came back.
+async function saveMidi(task: TaskRow) {
+  if (db.prepare("SELECT 1 FROM assets WHERE task_id = ?").get(task.id)) return null;
+  const instruments = (await midiNotes(task.id)).filter((i) => i.notes?.length);
+  if (!instruments.length) return "No notes were detected in this song";
+  const key = `assets/${task.song_id}/midi-${task.id}.mid`;
+  await putObject(key, toMidiFile(instruments), "audio/midi");
+  db.prepare(
+    "INSERT INTO assets (song_id, task_id, kind, label, url, storage_key, created_at) VALUES (?, ?, 'midi', 'midi', NULL, ?, ?)",
+  ).run(task.song_id, task.id, key, Date.now());
+  return null;
 }
 
 // Copy finished tracks (task succeeded, final MP3 present) into storage.

@@ -6,7 +6,14 @@ import PlayerBar from "./PlayerBar";
 import ProfileDialog from "./ProfileDialog";
 import QueuePanel from "./QueuePanel";
 import PersonaDialog from "./voice/PersonaDialog";
-import { AddInstrumentalDialog, CoverDialog, DownloadDialog, ExtendDialog, ReplaceDialog } from "./Dialogs";
+import {
+  AddInstrumentalDialog,
+  AddVocalsDialog,
+  CoverDialog,
+  DownloadDialog,
+  ExtendDialog,
+  ReplaceDialog,
+} from "./Dialogs";
 import { StudioProvider, useStudio } from "./StudioContext";
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
@@ -37,6 +44,7 @@ function Overlays() {
       {dialog?.type === "addInstrumental" && (
         <AddInstrumentalDialog song={dialog.song} onClose={closeDialog} onStarted={load} />
       )}
+      {dialog?.type === "addVocals" && <AddVocalsDialog song={dialog.song} onClose={closeDialog} onStarted={load} />}
       {dialog?.type === "persona" && <PersonaDialog song={dialog.song} onClose={closeDialog} />}
       {profileOpen && <ProfileDialog />}
       <QueuePanel />

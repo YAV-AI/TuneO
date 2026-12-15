@@ -18,6 +18,8 @@ export type GenerateBody = {
   styleInfluence?: number;
   variety?: number;
   duration?: number;
+  // More compute for consistent vocals and style; double credits, custom mode only.
+  maxMode?: boolean;
   // A saved song or upload used as the audio source; resolved to a KIE URL here.
   audioSongId?: string;
   audioUrls?: string[];
@@ -74,6 +76,7 @@ function build(b: GenerateBody): { kind: JobKind; input: Record<string, unknown>
   if (typeof b.styleInfluence === "number") knobs.style_weight = round2(b.styleInfluence);
   if (typeof b.variety === "number") knobs.variety = Math.min(4, Math.max(0, Math.round(b.variety)));
   if (typeof b.duration === "number") knobs.duration = Math.min(360, Math.max(10, Math.round(b.duration)));
+  if (b.maxMode) knobs.max_mode = true;
 
   // Advanced + uploaded vocal, kept as recorded with music built around it.
   if (audioUrls.length && b.audioMode === "vocal") {
@@ -85,7 +88,7 @@ function build(b: GenerateBody): { kind: JobKind; input: Record<string, unknown>
       tags: style,
       negative_tags: negative.slice(0, 200) || "low quality, distorted",
     };
-    for (const k of ["vocal_gender", "style_weight", "weirdness_constraint", "audio_weight", "variety"]) {
+    for (const k of ["vocal_gender", "style_weight", "weirdness_constraint", "audio_weight", "variety", "max_mode"]) {
       if (k in knobs) input[k] = knobs[k];
     }
     return { kind: "addInstrumental", input };

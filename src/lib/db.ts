@@ -162,6 +162,11 @@ function migrate(db: DatabaseSync) {
     );
     CREATE INDEX IF NOT EXISTS plays_song ON plays(song_id);
   `);
+  // Origin tags renamed to say what was added (labels only; safe to run every start).
+  db.exec(`
+    UPDATE songs SET origin = 'With Music' WHERE origin = 'Vocal';
+    UPDATE songs SET origin = 'With Vocals' WHERE origin = 'Vocals';
+  `);
 }
 
 function instance(): DatabaseSync {
