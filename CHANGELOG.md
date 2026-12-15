@@ -2,6 +2,23 @@
 
 All notable changes to TuneO are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-16
+
+### Added
+
+- v6.1 and v6.1-wild models: clearer sound, crisper vocals and closer adherence to detailed prompts.
+- Add Vocals: keep a track's music and have new vocals sung over it, with your style and optional lyrics.
+- Max Mode in Advanced create and the Cover, Extend, Replace Section, Add Instrumental and Add Vocals dialogs, for steadier vocals and style at double the credits.
+- MIDI download, built for free from a song's stems.
+- Help answers for Max Mode, Add Vocals and MIDI.
+
+### Changed
+
+- Default host ports are now 7341 (app), 7342 (storage) and 7343 (storage console), so TuneO no longer clashes with other local apps. Open TuneO at http://localhost:7341, or set `WEB_PORT`, `RUSTFS_PORT` and `RUSTFS_CONSOLE_PORT` in `.env` to keep the old ports.
+- The model picker lists the newest models first.
+- Songs from Add Instrumental are tagged "With Music" (was "Vocal"); existing songs are relabelled on start.
+- Dependency updates, including Next.js 16.4.6 and React 19.3.1.
+
 ## [0.2.0] - 2026-10-19
 
 ### Added
@@ -39,5 +56,6 @@ First public release.
 - Docker Compose setup with web, worker and RustFS services, bound to localhost by default.
 - Sidebar notice when a newer TuneO release is available on GitHub.
 
+[0.3.0]: https://github.com/YAV-AI/TuneO/releases/tag/v0.3.0
 [0.2.0]: https://github.com/YAV-AI/TuneO/releases/tag/v0.2.0
 [0.1.0]: https://github.com/YAV-AI/TuneO/releases/tag/v0.1.0
