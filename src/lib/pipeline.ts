@@ -2,7 +2,7 @@
 // media into object storage so it outlives KIE's 14 day retention.
 import { db, type AssetRow, type SongRow, type TaskRow } from "./db";
 import { JOBS, type JobKind } from "./jobs";
-import { midiNotes, recordInfo, type MusicTrack } from "./kie";
+import { midiNotes, recordInfo, type MusicTrack, type RecordInfo } from "./kie";
 import { toMidiFile } from "./midi";
 import { putObject } from "./storage";
 
@@ -28,8 +28,12 @@ async function pollTask(task: TaskRow, now: number) {
     const params = JSON.parse(task.params) as Record<string, unknown>;
     let midiError: string | null = null;
     const spec = JOBS[task.kind as JobKind] ?? JOBS.generate;
+    let missingAudio = false;
     if (spec.producesSongs) {
-      for (const t of info.response?.data ?? []) upsertTrack(task, params, t, spec.origin ?? null);
+      const tracks = songTracks(info.response);
+      for (const t of tracks) upsertTrack(task, params, t, spec.origin ?? null);
+      // Never close a song job without its final files: it could not be archived afterwards.
+      missingAudio = info.state === "success" && !tracks.some((t) => t.audio_url);
     } else if (info.state === "success" && task.song_id) {
       if (task.kind === "midi") midiError = await saveMidi(task);
       else saveAssets(task, info.response ?? {});
@@ -39,11 +43,11 @@ async function pollTask(task: TaskRow, now: number) {
       db.prepare("UPDATE tasks SET result = ? WHERE id = ?").run(JSON.stringify(info.response), task.id);
     }
 
-    let state: string = midiError ? "fail" : info.state;
+    let state: string = midiError ? "fail" : missingAudio ? "generating" : info.state;
     let error = midiError ?? (info.state === "fail" ? (info.failMsg ?? "Generation failed") : null);
     if (state !== "success" && state !== "fail" && now - task.created_at > TASK_TIMEOUT_MS) {
       state = "fail";
-      error = "Timed out waiting for KIE";
+      error = missingAudio ? "Finished without audio files" : "Timed out waiting for KIE";
     }
     db.prepare("UPDATE tasks SET state = ?, error = ?, attempts = 0, next_poll_at = ? WHERE id = ?").run(
       state,
@@ -59,6 +63,14 @@ async function pollTask(task: TaskRow, now: number) {
     db.prepare("UPDATE tasks SET attempts = ?, next_poll_at = ? WHERE id = ?").run(attempts, now + delay, task.id);
     console.error(`[poll] ${task.id} failed (attempt ${attempts})`, (err as Error).message);
   }
+}
+
+// Song tracks usually arrive in response.data, but finished tasks sometimes carry them in
+// resultObject.lyricsData instead. Read whichever is present.
+function songTracks(response: RecordInfo["response"]): MusicTrack[] {
+  if (response?.data?.length) return response.data;
+  const alt = (response?.resultObject as { lyricsData?: unknown } | undefined)?.lyricsData;
+  return Array.isArray(alt) ? (alt as MusicTrack[]).filter((t) => t && typeof t.id === "string") : [];
 }
 
 function upsertTrack(task: TaskRow, params: Record<string, unknown>, t: MusicTrack, origin: string | null) {
