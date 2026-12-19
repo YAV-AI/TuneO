@@ -174,7 +174,7 @@ export default function CreatePanel() {
 
   const writeLyrics = () =>
     run("lyrics", async () => {
-      const body = { idea: prompt, title, style, lyrics };
+      const body = { idea: prompt, title, style, lyrics, ...(durationMode === "custom" ? { duration } : {}) };
       type Out = { lyrics: string; title: string; style: string };
       let data: Out;
       try {
