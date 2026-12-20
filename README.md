@@ -269,7 +269,7 @@ It follows community-tested practice: one section tag per block, short local mod
 Lo-fi chillhop, cozy, rainy, 78 BPM, soft Rhodes, brushed drums, warm bass, balcony ambience, gentle airy female vocal; about chai on a rainy balcony
 ```
 
-Both default to `gpt-5.5` with low reasoning effort (about 5 to 11 seconds). Change with `OPENAI_MODEL` and `OPENAI_REASONING`.
+Both default to `gpt-5.5`. The lyric writer uses medium reasoning effort so it can plan the story and edit its own lines (about 15 to 40 seconds); the magic wand uses low (about 5 to 11 seconds). Change with `OPENAI_MODEL` and `OPENAI_REASONING`, which overrides both.
 
 ---
 
@@ -323,17 +323,17 @@ The RustFS console runs on http://localhost:7343 (default login `rustfsadmin` / 
 
 All settings are environment variables, read from `.env` by Docker Compose.
 
-| Variable                             | Required | Default        | Purpose                                                                |
-| ------------------------------------ | -------- | -------------- | ---------------------------------------------------------------------- |
-| `KIE_API_KEY`                        | yes      |                | KIE AI key used for all music generation.                              |
-| `OPENAI_KEY`                         | no       |                | Enables the lyric writer and the magic wand.                           |
-| `OPENAI_MODEL`                       | no       | `gpt-5.5`      | Model for lyric and prompt writing.                                    |
-| `OPENAI_REASONING`                   | no       | `low`          | `none`, `low`, `medium` or `high`. Higher is slower but more polished. |
-| `WEB_PORT`                           | no       | `7341`         | Host port for the app.                                                 |
-| `S3_BUCKET`                          | no       | `tuneo`        | Storage bucket name.                                                   |
-| `S3_ACCESS_KEY`                      | no       | `rustfsadmin`  | Storage access key. Change it for anything beyond local use.           |
-| `S3_SECRET_KEY`                      | no       | `rustfsadmin`  | Storage secret key. Change it for anything beyond local use.           |
-| `RUSTFS_PORT`, `RUSTFS_CONSOLE_PORT` | no       | `7342`, `7343` | Host ports for RustFS.                                                 |
+| Variable                             | Required | Default                     | Purpose                                                                |
+| ------------------------------------ | -------- | --------------------------- | ---------------------------------------------------------------------- |
+| `KIE_API_KEY`                        | yes      |                             | KIE AI key used for all music generation.                              |
+| `OPENAI_KEY`                         | no       |                             | Enables the lyric writer and the magic wand.                           |
+| `OPENAI_MODEL`                       | no       | `gpt-5.5`                   | Model for lyric and prompt writing.                                    |
+| `OPENAI_REASONING`                   | no       | `medium` lyrics, `low` wand | `none`, `low`, `medium` or `high`. Higher is slower but more polished. |
+| `WEB_PORT`                           | no       | `7341`                      | Host port for the app.                                                 |
+| `S3_BUCKET`                          | no       | `tuneo`                     | Storage bucket name.                                                   |
+| `S3_ACCESS_KEY`                      | no       | `rustfsadmin`               | Storage access key. Change it for anything beyond local use.           |
+| `S3_SECRET_KEY`                      | no       | `rustfsadmin`               | Storage secret key. Change it for anything beyond local use.           |
+| `RUSTFS_PORT`, `RUSTFS_CONSOLE_PORT` | no       | `7342`, `7343`              | Host ports for RustFS.                                                 |
 
 The GitHub link in the sidebar and menus is set in `src/lib/site.ts`.
 
