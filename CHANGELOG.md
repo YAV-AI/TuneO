@@ -2,6 +2,19 @@
 
 All notable changes to TuneO are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.1] - 2026-12-20
+
+### Fixed
+
+- Songs no longer stay stuck on loading when a generation returns its tracks in an alternate result format. A song that finishes without audio keeps checking, then fails after 20 minutes with a clear error.
+- The lyric writer plans a story before writing, so lines connect and the song means something, with no stock filler.
+- Lyric length, structure and line length now fit the style: short phrases for drum and bass and other dance music, denser bars for rap.
+- Bracket tags are used as arrangement controls, and production detail stays out of the sung lines.
+
+### Changed
+
+- The lyric writer uses medium reasoning by default (set `OPENAI_REASONING` to change it), so a write takes about 15 to 40 seconds.
+
 ## [0.3.0] - 2026-12-16
 
 ### Added
@@ -56,6 +69,7 @@ First public release.
 - Docker Compose setup with web, worker and RustFS services, bound to localhost by default.
 - Sidebar notice when a newer TuneO release is available on GitHub.
 
+[0.3.1]: https://github.com/YAV-AI/TuneO/releases/tag/v0.3.1
 [0.3.0]: https://github.com/YAV-AI/TuneO/releases/tag/v0.3.0
 [0.2.0]: https://github.com/YAV-AI/TuneO/releases/tag/v0.2.0
 [0.1.0]: https://github.com/YAV-AI/TuneO/releases/tag/v0.1.0
